@@ -72,3 +72,17 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+
+## Git and GitHub Foundations Lab
+
+### Hands-on Practice
+
+During this lab, I practiced the Git and GitHub workflow by:
+
+- Creating a personal fork of the SchoolOnline repository.
+- Cloning the fork into GitHub Codespaces.
+- Verifying the `origin` and `upstream` remote repositories.
+- Creating and working on the `lab/git-foundations` branch.
+- Reviewing file changes using `git status` and `git diff`.
+- Staging selected files using `git add`.
+- Reviewing staged changes before committing.
