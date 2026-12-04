@@ -72,3 +72,7 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+
+## Lecture Practice
+
+This lecture covered Git fundamentals, branching and merging workflows, GitHub Codespaces, pull requests, and CI/CD basics through hands-on practice.
