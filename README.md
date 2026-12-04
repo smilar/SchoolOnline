@@ -72,3 +72,7 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+
+## Lab-Git Foundations
+
+This lecture covers the fundamentals of Git, including version control, branches, commits, and basic Git commands.
