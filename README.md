@@ -72,3 +72,6 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+## Git and Github foundations lab
+Completed the Git and Github foundations workflow by creating the `lab/git-foundations` branch, 
+updating `.gitignore` and `README.md`, committing changes, and opening a pull request. 
