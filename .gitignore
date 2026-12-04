@@ -1,8 +1,14 @@
 # Compiled class file
 *.class
-
+ 
 # Log file
 *.log
+
+# env text
+.env
+
+#node modules
+node_modules/
 
 # BlueJ files
 *.ctxt

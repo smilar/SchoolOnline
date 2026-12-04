@@ -72,3 +72,9 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+# Lecture Practice
+in this lecture we had learned about git & github :
+- how to create repo
+- how to edit changes
+- how to make gitignore file 
+- how to pull changes 
