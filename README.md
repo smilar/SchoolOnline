@@ -1,3 +1,6 @@
+# Lecture Practice
+This is a custom repo as a homework . . .
+
 # Online School Backend
 
 A Spring Boot backend service for an online school management system designed to teach bootcamp students.
