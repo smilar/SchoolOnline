@@ -72,3 +72,6 @@ src/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
 ```
+
+#Lecture Practice
+the session was full of useful git commands and iformations

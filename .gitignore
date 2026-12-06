@@ -4,6 +4,11 @@
 # Log file
 *.log
 
+# .env and node_modules git&github session task
+.env
+node_modules/
+
+
 # BlueJ files
 *.ctxt
 
