@@ -77,12 +77,15 @@ public class StudentTest {
     @DisplayName("Should generate correct toString representation")
     public void testToString() {
         student.setGpa(3.8);
+           student.setAge(20);
         String result = student.toString();
         
         assertTrue(result.contains("STU001"));
         assertTrue(result.contains("John Doe"));
         assertTrue(result.contains("john@school.edu"));
         assertTrue(result.contains("3.80"));
+          assertTrue(result.contains("age=20"));
+        
     }
     
     @Test
@@ -95,4 +98,33 @@ public class StudentTest {
         assertNotEquals(student, student3);
         assertEquals(student.hashCode(), student2.hashCode());
     }
+    @Test
+    @DisplayName("Should set and get age correctly")
+    public void testAgeSetterGetter() {
+    student.setAge(16);
+    assertEquals(16, student.getAge());
+
+    student.setAge(25);
+    assertEquals(25, student.getAge());
+
+    student.setAge(100);
+    assertEquals(100, student.getAge());
+}
+    @Test
+    @DisplayName("Should throw exception for invalid age")
+    public void testInvalidAge() {
+    assertThrows(IllegalArgumentException.class, () -> student.setAge(15));
+    assertThrows(IllegalArgumentException.class, () -> student.setAge(101));
+    assertThrows(IllegalArgumentException.class, () ->
+            new Student("STU003", "Ali", "ali@school.edu", 3.5, 14));
+}
+    @Test
+    @DisplayName("Should create student using constructor with age")
+    public void testConstructorWithAge() {
+    Student agedStudent = new Student("STU004", "Sara", "sara@school.edu", 3.9, 20);
+    assertEquals("STU004", agedStudent.getStudentId());
+    assertEquals(3.9, agedStudent.getGpa());
+    assertEquals(20, agedStudent.getAge());
+}
+    
 }
