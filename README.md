@@ -55,6 +55,12 @@ Once the application is running, access the Swagger UI at:
 
 ## Project Structure
 
+
+# Lecture Practice
+
+This lecture explains Git and GitHub, including version control, branching, commits, and collaboration through pull requests.
+
+
 ```
 src/
 ├── main/
