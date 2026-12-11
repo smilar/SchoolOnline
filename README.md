@@ -1,3 +1,5 @@
+# Lecture Practice
+Very useful course
 # Online School Backend
 
 A Spring Boot backend service for an online school management system designed to teach bootcamp students.
