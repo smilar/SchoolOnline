@@ -144,5 +144,44 @@ public class StudentRegistry {
             .filter(s -> s.getEmail() != null && s.getEmail().equalsIgnoreCase(target))
             .findFirst()
             .orElse(null);
-}
+    }
+    /**
+     * Finds students whose GPA is within the given range, boundaries included.
+     *
+     * @param min the lowest GPA to include
+     * @param max the highest GPA to include
+     * @return matching students, or an empty list if none match or min > max
+     */
+    public List<Student> findStudentsByGpaRange(double min, double max) {
+        return students.stream()
+                .filter(s -> s.getGpa() >= min && s.getGpa() <= max)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Finds students whose email domain matches exactly (case-insensitive).
+     * A leading "@" in the domain is ignored, so "school.edu" and "@school.edu" are equivalent.
+     *
+     * @param domain the domain to match, e.g. "school.edu"
+     * @return matching students, or an empty list if none match or domain is null/blank
+     */
+    public List<Student> findStudentsByEmailDomain(String domain) {
+        if (domain == null || domain.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        String target = domain.trim().toLowerCase();
+        if (target.startsWith("@")) {
+            target = target.substring(1);
+        }
+        final String wanted = target; // lambdas need an effectively final variable
+
+        return students.stream()
+                .filter(s -> s.getEmail() != null)
+                .filter(s -> {
+                    String email = s.getEmail().trim().toLowerCase();
+                    int at = email.lastIndexOf('@');
+                    return at >= 0 && email.substring(at + 1).equals(wanted);
+                })
+                .collect(Collectors.toList());
+    }
 }

@@ -216,4 +216,89 @@ public class StudentRegistryTest {
         assertNull(registry.findStudentByEmail(""));
         assertNull(registry.findStudentByEmail("   "));
     }
+    @Test
+    @DisplayName("GPA range should include both boundaries")
+    public void testGpaRangeInclusive() {
+        registry.addStudent(student1); // 3.8
+        registry.addStudent(student2); // 3.5
+        registry.addStudent(student3); // 3.9
+
+        List<Student> result = registry.findStudentsByGpaRange(3.5, 3.8);
+        assertEquals(2, result.size());
+        assertTrue(result.contains(student1));
+        assertTrue(result.contains(student2));
+        assertFalse(result.contains(student3));
+    }
+
+    @Test
+    @DisplayName("GPA range should return empty list when nothing matches")
+    public void testGpaRangeNoMatches() {
+        registry.addStudent(student1);
+        registry.addStudent(student2);
+
+        assertTrue(registry.findStudentsByGpaRange(0.0, 3.0).isEmpty());
+    }
+
+    @Test
+    @DisplayName("GPA range should return everyone when range covers all")
+    public void testGpaRangeAllMatch() {
+        registry.addStudent(student1);
+        registry.addStudent(student2);
+        registry.addStudent(student3);
+
+        assertEquals(3, registry.findStudentsByGpaRange(0.0, 4.0).size());
+    }
+
+    @Test
+    @DisplayName("GPA range with min greater than max should return empty list")
+    public void testGpaRangeMinGreaterThanMax() {
+        registry.addStudent(student1);
+
+        assertTrue(registry.findStudentsByGpaRange(4.0, 3.0).isEmpty());
+    }
+
+    @Test
+    @DisplayName("GPA range on empty registry should return empty list")
+    public void testGpaRangeEmptyRegistry() {
+        assertTrue(registry.findStudentsByGpaRange(0.0, 4.0).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should find students by exact email domain")
+    public void testEmailDomainExact() {
+        registry.addStudent(student1);
+        registry.addStudent(student2);
+
+        assertEquals(2, registry.findStudentsByEmailDomain("school.edu").size());
+        assertEquals(2, registry.findStudentsByEmailDomain("@school.edu").size());
+    }
+
+    @Test
+    @DisplayName("Email domain search should ignore case")
+    public void testEmailDomainCaseInsensitive() {
+        registry.addStudent(student1);
+
+        assertEquals(1, registry.findStudentsByEmailDomain("SCHOOL.EDU").size());
+    }
+
+    @Test
+    @DisplayName("Email domain search should not match partial domains")
+    public void testEmailDomainNoPartialMatch() {
+        registry.addStudent(student1);
+
+        assertTrue(registry.findStudentsByEmailDomain("gmail.com").isEmpty());
+        assertTrue(registry.findStudentsByEmailDomain("edu").isEmpty());
+        assertTrue(registry.findStudentsByEmailDomain("school").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Email domain search should handle null, blank and empty registry")
+    public void testEmailDomainEdgeCases() {
+        assertTrue(registry.findStudentsByEmailDomain("school.edu").isEmpty()); // empty registry
+
+        registry.addStudent(student1);
+        assertTrue(registry.findStudentsByEmailDomain(null).isEmpty());
+        assertTrue(registry.findStudentsByEmailDomain("").isEmpty());
+        assertTrue(registry.findStudentsByEmailDomain("   ").isEmpty());
+    }
 }
