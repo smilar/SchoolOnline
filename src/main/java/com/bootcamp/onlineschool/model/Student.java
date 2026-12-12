@@ -1,7 +1,10 @@
 package com.bootcamp.onlineschool.model;
 
 import java.util.Objects;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 /**
  * Student class demonstrating:
  * - Encapsulation (private fields, public getters/setters)
@@ -16,6 +19,7 @@ public class Student {
     private int age;
     private double gpa;
     private static final String REQUIRED_DOMAIN = "@school.edu";
+    private final List<Course> enrolledCourses = new ArrayList<>();
     
     // Constructor with required fields
     public Student(String studentId, String name, String email, int age) {
@@ -110,5 +114,96 @@ public class Student {
     @Override
     public int hashCode() {
         return Objects.hash(studentId);
+    }
+
+    /**
+     * Enrolls the student in a course.
+     *
+     * @param course the course to add
+     * @return true if enrolled, false if already enrolled in that course
+     * @throws IllegalArgumentException if course is null
+     */
+    public boolean enrollInCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course cannot be null");
+        }
+        if (enrolledCourses.contains(course)) {
+            return false;
+        }
+        enrolledCourses.add(course);
+        return true;
+    }
+
+    /**
+     * Drops a course by its ID.
+     *
+     * @param courseId the ID of the course to remove
+     * @return true if the course was dropped, false if the student wasn't enrolled in it
+     */
+    public boolean dropCourse(String courseId) {
+        return enrolledCourses.removeIf(c -> c.getCourseId().equals(courseId));
+    }
+
+    /**
+     * @return a read-only view of the enrolled courses
+     */
+    public List<Course> getEnrolledCourses() {
+        return Collections.unmodifiableList(enrolledCourses);
+    }
+
+    /**
+     * @return the sum of credits across all enrolled courses
+     */
+    public int getTotalCredits() {
+        return enrolledCourses.stream().mapToInt(Course::getCredits).sum();
+    }
+    /**
+     * Calculates a credit-weighted GPA from a map of grades, stores it as this
+     * student's GPA, and returns it. Grades are A=4.0, B=3.0, C=2.0, D=1.0, F=0.0
+     * (case-insensitive). Entries with an invalid or null grade, or a null course,
+     * are skipped. If no valid grades remain, the GPA is 0.0.
+     *
+     * @param grades map of course to letter grade
+     * @return the calculated GPA
+     * @throws IllegalArgumentException if the map itself is null
+     */
+    public double calculateGpa(Map<Course, String> grades) {
+        if (grades == null) {
+            throw new IllegalArgumentException("Grades cannot be null");
+        }
+
+        double totalPoints = 0.0;
+        int totalCredits = 0;
+
+        for (Map.Entry<Course, String> entry : grades.entrySet()) {
+            Course course = entry.getKey();
+            double points = gradeToPoints(entry.getValue());
+            if (course == null || points < 0) {
+                continue; // skip invalid entries
+            }
+            totalPoints += points * course.getCredits();
+            totalCredits += course.getCredits();
+        }
+
+        double result = (totalCredits == 0) ? 0.0 : totalPoints / totalCredits;
+        setGpa(result);
+        return result;
+    }
+
+    /**
+     * @return grade points for a letter grade, or -1 if the grade is invalid
+     */
+    private double gradeToPoints(String grade) {
+        if (grade == null) {
+            return -1;
+        }
+        switch (grade.trim().toUpperCase()) {
+            case "A": return 4.0;
+            case "B": return 3.0;
+            case "C": return 2.0;
+            case "D": return 1.0;
+            case "F": return 0.0;
+            default:  return -1;
+        }
     }
 }
