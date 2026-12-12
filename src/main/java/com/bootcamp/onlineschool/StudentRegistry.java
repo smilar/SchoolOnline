@@ -184,4 +184,20 @@ public class StudentRegistry {
                 })
                 .collect(Collectors.toList());
     }
+    /**
+     * Returns all students sorted with the given comparator. The registry itself
+     * is not modified.
+     *
+     * @param comparator the ordering to use
+     * @return a new sorted list
+     * @throws IllegalArgumentException if comparator is null
+     */
+    public List<Student> getAllStudentsSorted(Comparator<Student> comparator) {
+        if (comparator == null) {
+            throw new IllegalArgumentException("Comparator cannot be null");
+        }
+        return students.stream()
+                .sorted(comparator)
+                .collect(Collectors.toList());
+    }
 }

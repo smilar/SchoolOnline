@@ -1,0 +1,172 @@
+package com.bootcamp.onlineschool.comparator;
+
+import com.bootcamp.onlineschool.model.Student;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DisplayName("Student Comparator Tests")
+public class StudentComparatorsTest {
+
+    private final StudentNameComparator byName = new StudentNameComparator();
+    private final StudentGpaNameComparator byGpaName = new StudentGpaNameComparator();
+    private final StudentEmailDomainComparator byDomain = new StudentEmailDomainComparator();
+
+    private Student student(String id, String name, String email, double gpa) {
+        return new Student(id, name, email, gpa, 20);
+    }
+
+    private List<String> names(List<Student> students) {
+        List<String> result = new ArrayList<>();
+        for (Student s : students) {
+            result.add(s.getName());
+        }
+        return result;
+    }
+
+    // ---------- StudentNameComparator ----------
+
+    @Test
+    @DisplayName("Name comparator should ignore case")
+    public void testNameIgnoresCase() {
+        List<Student> list = new ArrayList<>(List.of(
+                student("1", "CHARLIE", "c@school.edu", 3.0),
+                student("2", "alice", "a@school.edu", 3.0),
+                student("3", "Bob", "b@school.edu", 3.0)));
+
+        list.sort(byName);
+
+        assertEquals(List.of("alice", "Bob", "CHARLIE"), names(list));
+    }
+
+    @Test
+    @DisplayName("Name comparator should treat same name in different case as equal")
+    public void testNameTie() {
+        Student a = student("1", "Alice", "a@school.edu", 3.0);
+        Student b = student("2", "ALICE", "b@school.edu", 2.0);
+
+        assertEquals(0, byName.compare(a, b));
+    }
+
+    // ---------- StudentGpaNameComparator ----------
+
+    @Test
+    @DisplayName("GPA comparator should sort by GPA descending")
+    public void testGpaDescending() {
+        List<Student> list = new ArrayList<>(List.of(
+                student("1", "Low", "l@school.edu", 2.0),
+                student("2", "High", "h@school.edu", 3.9),
+                student("3", "Mid", "m@school.edu", 3.0)));
+
+        list.sort(byGpaName);
+
+        assertEquals(List.of("High", "Mid", "Low"), names(list));
+    }
+
+    @Test
+    @DisplayName("GPA comparator should break ties by name ascending")
+    public void testGpaTieBreakByName() {
+        List<Student> list = new ArrayList<>(List.of(
+                student("1", "Zed", "z@school.edu", 3.5),
+                student("2", "amy", "a@school.edu", 3.5),
+                student("3", "Bob", "b@school.edu", 3.9),
+                student("4", "Carl", "c@school.edu", 3.5)));
+
+        list.sort(byGpaName);
+
+        assertEquals(List.of("Bob", "amy", "Carl", "Zed"), names(list));
+    }
+
+    // ---------- StudentEmailDomainComparator ----------
+
+    @Test
+    @DisplayName("Domain comparator should sort by domain, ignoring case")
+    public void testDomainOrder() {
+        List<Student> list = new ArrayList<>(List.of(
+                student("1", "Zoe", "zoe@b.edu", 3.0),
+                student("2", "Yan", "yan@a.edu", 3.0),
+                student("3", "Xia", "xia@C.edu", 3.0)));
+
+        list.sort(byDomain);
+
+        assertEquals(List.of("Yan", "Zoe", "Xia"), names(list));
+    }
+
+    @Test
+    @DisplayName("Domain comparator should break ties by name")
+    public void testDomainTieBreakByName() {
+        List<Student> list = new ArrayList<>(List.of(
+                student("1", "Zoe", "zoe@a.edu", 3.0),
+                student("2", "Amy", "amy@A.edu", 3.0),
+                student("3", "Max", "max@b.edu", 3.0)));
+
+        list.sort(byDomain);
+
+        assertEquals(List.of("Amy", "Zoe", "Max"), names(list));
+    }
+
+    @Test
+    @DisplayName("Domain comparator should sort missing or malformed emails first")
+    public void testDomainMissingEmail() {
+        Student noEmail = student("1", "NoEmail", "x@school.edu", 3.0);
+        noEmail.setEmail(null);
+        Student malformed = student("2", "Malformed", "not-an-email", 3.0);
+        Student normal = student("3", "Normal", "n@school.edu", 3.0);
+
+        List<Student> list = new ArrayList<>(List.of(normal, malformed, noEmail));
+        list.sort(byDomain);
+
+        assertEquals(List.of("Malformed", "NoEmail", "Normal"), names(list));
+    }
+
+    // ---------- Shared edge cases ----------
+
+    @Test
+    @DisplayName("Comparators should handle empty and single-element lists")
+    public void testEmptyAndSingle() {
+        List<Student> empty = new ArrayList<>();
+        empty.sort(byName);
+        empty.sort(byGpaName);
+        empty.sort(byDomain);
+        assertTrue(empty.isEmpty());
+
+        List<Student> single = new ArrayList<>(List.of(student("1", "Solo", "s@school.edu", 3.0)));
+        single.sort(byName);
+        single.sort(byGpaName);
+        single.sort(byDomain);
+        assertEquals(1, single.size());
+    }
+
+    @Test
+    @DisplayName("Comparators should sort null students first")
+    public void testNullStudents() {
+        Student s = student("1", "Alice", "a@school.edu", 3.0);
+
+        assertTrue(byName.compare(null, s) < 0);
+        assertTrue(byName.compare(s, null) > 0);
+        assertEquals(0, byName.compare(null, null));
+
+        assertTrue(byGpaName.compare(null, s) < 0);
+        assertTrue(byGpaName.compare(s, null) > 0);
+        assertEquals(0, byGpaName.compare(null, null));
+
+        assertTrue(byDomain.compare(null, s) < 0);
+        assertTrue(byDomain.compare(s, null) > 0);
+        assertEquals(0, byDomain.compare(null, null));
+    }
+
+    @Test
+    @DisplayName("Comparators should be consistent with each other when reversed")
+    public void testReversed() {
+        Student a = student("1", "Alice", "a@school.edu", 3.0);
+        Student b = student("2", "Bob", "b@school.edu", 3.0);
+
+        assertTrue(byName.compare(a, b) < 0);
+        assertTrue(byName.reversed().compare(a, b) > 0);
+        assertEquals(-Integer.signum(byName.compare(a, b)), Integer.signum(byName.compare(b, a)));
+    }
+}

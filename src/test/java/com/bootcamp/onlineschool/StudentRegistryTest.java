@@ -1,6 +1,8 @@
 package com.bootcamp.onlineschool;
 
 import com.bootcamp.onlineschool.model.Student;
+import com.bootcamp.onlineschool.comparator.StudentGpaNameComparator;
+import com.bootcamp.onlineschool.comparator.StudentNameComparator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -300,5 +302,42 @@ public class StudentRegistryTest {
         assertTrue(registry.findStudentsByEmailDomain(null).isEmpty());
         assertTrue(registry.findStudentsByEmailDomain("").isEmpty());
         assertTrue(registry.findStudentsByEmailDomain("   ").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should sort with a custom comparator")
+    public void testGetAllStudentsSortedWithComparator() {
+        registry.addStudent(student1); // Alice 3.8
+        registry.addStudent(student2); // Bob 3.5
+        registry.addStudent(student3); // Charlie 3.9
+
+        List<Student> byGpa = registry.getAllStudentsSorted(new StudentGpaNameComparator());
+        assertEquals(List.of(student3, student1, student2), byGpa);
+
+        List<Student> byNameDesc = registry.getAllStudentsSorted(new StudentNameComparator().reversed());
+        assertEquals(List.of(student3, student2, student1), byNameDesc);
+    }
+
+    @Test
+    @DisplayName("Sorting with a comparator should not change the registry")
+    public void testSortedDoesNotModifyRegistry() {
+        registry.addStudent(student2);
+        registry.addStudent(student1);
+
+        registry.getAllStudentsSorted(new StudentNameComparator());
+
+        assertEquals(2, registry.getStudentCount());
+    }
+
+    @Test
+    @DisplayName("Sorting an empty registry should return an empty list")
+    public void testSortedEmptyRegistry() {
+        assertTrue(registry.getAllStudentsSorted(new StudentNameComparator()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Sorting with a null comparator should throw")
+    public void testSortedNullComparator() {
+        assertThrows(IllegalArgumentException.class, () -> registry.getAllStudentsSorted(null));
     }
 }
