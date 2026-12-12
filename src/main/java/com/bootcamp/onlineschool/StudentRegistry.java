@@ -3,6 +3,7 @@ package com.bootcamp.onlineschool;
 import com.bootcamp.onlineschool.model.Student;
 import java.util.*;
 import java.util.stream.Collectors;
+import com.bootcamp.onlineschool.comparator.StudentGpaNameComparator;
 
 /**
  * StudentRegistry class demonstrating:
@@ -198,6 +199,74 @@ public class StudentRegistry {
         }
         return students.stream()
                 .sorted(comparator)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Counts students per letter-grade band. Bands: A (3.7 and up), B (2.7 to below 3.7),
+     * C (1.7 to below 2.7), D (1.0 to below 1.7), F (below 1.0). Every band is always
+     * present in the result, with a count of 0 if nobody falls in it.
+     *
+     * @return map of letter to student count, ordered A, B, C, D, F
+     */
+    public Map<String, Integer> getGpaDistribution() {
+        Map<String, Integer> distribution = new LinkedHashMap<>();
+        for (String band : new String[] {"A", "B", "C", "D", "F"}) {
+            distribution.put(band, 0);
+        }
+        students.stream()
+                .map(s -> bandOf(s.getGpa()))
+                .forEach(band -> distribution.merge(band, 1, Integer::sum));
+        return distribution;
+    }
+
+    private String bandOf(double gpa) {
+        if (gpa >= 3.7) return "A";
+        if (gpa >= 2.7) return "B";
+        if (gpa >= 1.7) return "C";
+        if (gpa >= 1.0) return "D";
+        return "F";
+    }
+
+    /**
+     * Returns the top N students by GPA, highest first. Ties are broken by name
+     * (A to Z), so the result is always the same for the same data.
+     *
+     * @param n how many students to return
+     * @return up to n students; fewer if the registry is smaller, empty if n is 0
+     * @throws IllegalArgumentException if n is negative
+     */
+    public List<Student> getTopStudents(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n cannot be negative");
+        }
+        return students.stream()
+                .sorted(new StudentGpaNameComparator())
+                .limit(n)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns students at or above the given percentile. A student's percentile
+     * is the percentage of students in the registry with a strictly lower GPA.
+     * So the 0th percentile returns everyone, the 50th returns students with at
+     * least half the registry below them, and the 100th returns nobody, because
+     * no one can have 100% of students below them.
+     *
+     * @param percentile a value from 0 to 100
+     * @return matching students, or an empty list if the registry is empty
+     * @throws IllegalArgumentException if percentile is outside 0 to 100
+     */
+    public List<Student> getStudentsByGpaPercentile(double percentile) {
+        if (percentile < 0 || percentile > 100) {
+            throw new IllegalArgumentException("Percentile must be between 0 and 100");
+        }
+        int total = students.size();
+        return students.stream()
+                .filter(s -> {
+                    long lower = students.stream().filter(o -> o.getGpa() < s.getGpa()).count();
+                    return (lower * 100.0 / total) >= percentile;
+                })
                 .collect(Collectors.toList());
     }
 }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +34,10 @@ public class StudentRegistryTest {
         student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8, 20);
         student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5, 22);
         student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9, 19);
+    }
+
+    private Student gpaStudent(String id, String name, double gpa) {
+        return new Student(id, name, id.toLowerCase() + "@school.edu", gpa, 20);
     }
     
     @Test
@@ -339,5 +344,157 @@ public class StudentRegistryTest {
     @DisplayName("Sorting with a null comparator should throw")
     public void testSortedNullComparator() {
         assertThrows(IllegalArgumentException.class, () -> registry.getAllStudentsSorted(null));
+    }
+
+    // ---------- getGpaDistribution ----------
+
+    @Test
+    @DisplayName("Distribution should place boundary GPAs in the right band")
+    public void testDistributionBoundaries() {
+        registry.addStudent(gpaStudent("D01", "A1", 4.0));
+        registry.addStudent(gpaStudent("D02", "A2", 3.7));
+        registry.addStudent(gpaStudent("D03", "B1", 3.69));
+        registry.addStudent(gpaStudent("D04", "B2", 2.7));
+        registry.addStudent(gpaStudent("D05", "C1", 2.69));
+        registry.addStudent(gpaStudent("D06", "C2", 1.7));
+        registry.addStudent(gpaStudent("D07", "D1", 1.69));
+        registry.addStudent(gpaStudent("D08", "D2", 1.0));
+        registry.addStudent(gpaStudent("D09", "F1", 0.99));
+        registry.addStudent(gpaStudent("D10", "F2", 0.0));
+
+        Map<String, Integer> dist = registry.getGpaDistribution();
+
+        assertEquals(2, dist.get("A"));
+        assertEquals(2, dist.get("B"));
+        assertEquals(2, dist.get("C"));
+        assertEquals(2, dist.get("D"));
+        assertEquals(2, dist.get("F"));
+    }
+
+    @Test
+    @DisplayName("Distribution should show zeros for empty bands and empty registry")
+    public void testDistributionEmptyBands() {
+        Map<String, Integer> empty = registry.getGpaDistribution();
+        assertEquals(List.of("A", "B", "C", "D", "F"), List.copyOf(empty.keySet()));
+        assertTrue(empty.values().stream().allMatch(c -> c == 0));
+
+        registry.addStudent(student1); // 3.8
+        registry.addStudent(student3); // 3.9
+        Map<String, Integer> dist = registry.getGpaDistribution();
+        assertEquals(2, dist.get("A"));
+        assertEquals(0, dist.get("F"));
+    }
+
+    @Test
+    @DisplayName("Distribution should work with a single student")
+    public void testDistributionSingleStudent() {
+        registry.addStudent(student2); // 3.5
+        Map<String, Integer> dist = registry.getGpaDistribution();
+
+        assertEquals(1, dist.get("B"));
+        assertEquals(1, dist.values().stream().mapToInt(Integer::intValue).sum());
+    }
+
+    // ---------- getTopStudents ----------
+
+    @Test
+    @DisplayName("Top N should return the highest GPAs first")
+    public void testTopStudents() {
+        registry.addStudent(student1); // 3.8
+        registry.addStudent(student2); // 3.5
+        registry.addStudent(student3); // 3.9
+
+        assertEquals(List.of(student3, student1), registry.getTopStudents(2));
+    }
+
+    @Test
+    @DisplayName("Top N should break ties by name")
+    public void testTopStudentsTies() {
+        Student zed = gpaStudent("T01", "Zed", 3.5);
+        Student amy = gpaStudent("T02", "Amy", 3.5);
+        Student bob = gpaStudent("T03", "Bob", 3.9);
+        registry.addStudent(zed);
+        registry.addStudent(amy);
+        registry.addStudent(bob);
+
+        assertEquals(List.of(bob, amy), registry.getTopStudents(2));
+    }
+
+    @Test
+    @DisplayName("Top N should handle n = 0, n larger than the registry, and empty registry")
+    public void testTopStudentsEdgeCases() {
+        assertTrue(registry.getTopStudents(5).isEmpty());
+
+        registry.addStudent(student1);
+        registry.addStudent(student2);
+
+        assertTrue(registry.getTopStudents(0).isEmpty());
+        assertEquals(2, registry.getTopStudents(10).size());
+    }
+
+    @Test
+    @DisplayName("Top N should reject a negative n")
+    public void testTopStudentsNegative() {
+        assertThrows(IllegalArgumentException.class, () -> registry.getTopStudents(-1));
+    }
+
+    // ---------- getStudentsByGpaPercentile ----------
+
+    private void addFourStudents() {
+        registry.addStudent(gpaStudent("P01", "Low", 2.0));   // 0th percentile
+        registry.addStudent(gpaStudent("P02", "Mid", 3.0));   // 25th
+        registry.addStudent(gpaStudent("P03", "High", 3.5));  // 50th
+        registry.addStudent(gpaStudent("P04", "Top", 4.0));   // 75th
+    }
+
+    @Test
+    @DisplayName("0th percentile should return everyone")
+    public void testPercentileZero() {
+        addFourStudents();
+        assertEquals(4, registry.getStudentsByGpaPercentile(0).size());
+    }
+
+    @Test
+    @DisplayName("50th percentile should return the upper half")
+    public void testPercentileFifty() {
+        addFourStudents();
+        List<Student> result = registry.getStudentsByGpaPercentile(50);
+
+        assertEquals(2, result.size());
+        assertEquals(
+                List.of("High", "Top"),
+                result.stream().map(Student::getName).sorted().collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    @DisplayName("100th percentile should return nobody")
+    public void testPercentileHundred() {
+        addFourStudents();
+        assertTrue(registry.getStudentsByGpaPercentile(100).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Percentile should handle ties, a single student and an empty registry")
+    public void testPercentileEdgeCases() {
+        assertTrue(registry.getStudentsByGpaPercentile(50).isEmpty());
+
+        registry.addStudent(gpaStudent("E01", "One", 3.0));
+        assertEquals(1, registry.getStudentsByGpaPercentile(0).size());
+        assertTrue(registry.getStudentsByGpaPercentile(1).isEmpty());
+
+        // tied students share the same percentile
+        registry.clear();
+        registry.addStudent(gpaStudent("E02", "TieA", 3.0));
+        registry.addStudent(gpaStudent("E03", "TieB", 3.0));
+        registry.addStudent(gpaStudent("E04", "Best", 4.0));
+        assertEquals(3, registry.getStudentsByGpaPercentile(0).size());
+        assertEquals(1, registry.getStudentsByGpaPercentile(50).size());
+    }
+
+    @Test
+    @DisplayName("Percentile outside 0 to 100 should throw")
+    public void testPercentileInvalid() {
+        assertThrows(IllegalArgumentException.class, () -> registry.getStudentsByGpaPercentile(-1));
+        assertThrows(IllegalArgumentException.class, () -> registry.getStudentsByGpaPercentile(100.1));
     }
 }
