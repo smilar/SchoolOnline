@@ -128,4 +128,21 @@ public class StudentRegistry {
         students.clear();
         studentMap.clear();
     }
+
+    /**
+     * Find student by email (case insensitive)
+     * @param email the email to search for
+     * @return the matching student, or null if null or blank
+     */
+
+    public Student findStudentByEmail(String email) {
+    if (email == null || email.trim().isEmpty()) {
+        return null;
+    }
+    String target = email.trim();
+    return students.stream()
+            .filter(s -> s.getEmail() != null && s.getEmail().equalsIgnoreCase(target))
+            .findFirst()
+            .orElse(null);
+}
 }

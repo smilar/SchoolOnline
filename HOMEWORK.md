@@ -9,17 +9,19 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Practice adding fields with validation to an existing class.
 
 **Tasks:**
-- Add an `age` field to the Student class
-- Implement validation: age must be between 16 and 100
-- Update all constructors to include the age parameter
-- Add getter and setter methods with proper validation
-- Update the `toString()` method to include age
-- Write JUnit tests covering:
+
+<!-- - Add an `age` field to the Student class -->
+<!-- - Implement validation: age must be between 16 and 100 -->
+<!-- - Update all constructors to include the age parameter -->
+<!-- - Add getter and setter methods with proper validation -->
+<!-- - Update the `toString()` method to include age -->
+<!-- - Write JUnit tests covering:
   - Valid age values (16, 50, 100)
   - Invalid age values (15, 101, -5)
-  - Age updates through setter
+  - Age updates through setter -->
 
 **Expected Learning:**
+
 - Field encapsulation
 - Input validation
 - Constructor overloading
@@ -32,15 +34,17 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Enhance validation logic with more specific rules.
 
 **Tasks:**
-- Modify the `isValidEmail()` method in Student class
-- Accept only emails ending with "@school.edu"
-- Keep existing validation (must contain "@" and ".")
-- Write JUnit tests for:
+
+<!-- - Modify the `isValidEmail()` method in Student class
+- Accept only emails ending with "@school.edu" -->
+<!-- - Keep existing validation (must contain "@" and ".") -->
+<!-- - Write JUnit tests for:
   - Valid emails: "student@school.edu", "john.doe@school.edu"
-  - Invalid emails: "student@gmail.com", "student@school.com", "invalid"
-- Update StudentRegistry tests to use valid email format
+  - Invalid emails: "student@gmail.com", "student@school.com", "invalid" -->
+<!-- - Update StudentRegistry tests to use valid email format -->
 
 **Expected Learning:**
+
 - String manipulation methods
 - Boolean logic
 - Test-driven development
@@ -52,16 +56,18 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Implement search functionality using collections.
 
 **Tasks:**
-- Add `findStudentByEmail(String email)` method to StudentRegistry
-- Return the Student object if found, null otherwise
-- Consider case-insensitive search
-- Write JUnit tests for:
+
+<!-- - Add `findStudentByEmail(String email)` method to StudentRegistry -->
+<!-- - Return the Student object if found, null otherwise -->
+<!-- - Consider case-insensitive search -->
+<!-- - Write JUnit tests for:
   - Finding existing student by exact email
   - Finding with different case (e.g., "JOHN@school.edu")
   - Searching for non-existent email
-  - Handling null or empty email parameter
+  - Handling null or empty email parameter -->
 
 **Expected Learning:**
+
 - Collection traversal
 - String comparison
 - Null handling
@@ -76,10 +82,13 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Create a new class and establish relationships between objects.
 
 **Tasks:**
+
+<!--
 - Create a `Course` class in the model package with:
   - Fields: `courseId` (String), `name` (String), `credits` (int)
   - Constructor, getters, setters
-  - `toString()`, `equals()`, and `hashCode()` methods
+  - `toString()`, `equals()`, and `hashCode()` methods -->
+
 - Add `List<Course> enrolledCourses` field to Student class
 - Implement methods in Student:
   - `enrollInCourse(Course course)` - add course to list
@@ -93,6 +102,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Test dropping non-existent course
 
 **Expected Learning:**
+
 - Class design
 - Object relationships (composition)
 - List operations
@@ -105,6 +115,7 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Implement business logic with maps and calculations.
 
 **Tasks:**
+
 - Add `calculateGpa(Map<Course, String> grades)` method to Student class
 - Grade mapping: A=4.0, B=3.0, C=2.0, D=1.0, F=0.0
 - Calculate weighted GPA based on course credits
@@ -118,6 +129,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Courses with different credit values
 
 **Expected Learning:**
+
 - Map operations
 - Mathematical calculations
 - Weighted averages
@@ -130,6 +142,7 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Practice streams and filtering operations.
 
 **Tasks:**
+
 - Add to StudentRegistry:
   - `findStudentsByGpaRange(double min, double max)` - returns students within GPA range
   - `findStudentsByEmailDomain(String domain)` - returns students with specific email domain
@@ -140,6 +153,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Edge cases: min > max, null domain, empty registry
 
 **Expected Learning:**
+
 - Streams API
 - Lambda expressions
 - Filter operations
@@ -154,6 +168,7 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Implement inheritance hierarchy and polymorphism.
 
 **Tasks:**
+
 - Create abstract `User` base class with:
   - Fields: `id` (String), `name` (String), `email` (String)
   - Abstract method: `String getRole()`
@@ -172,6 +187,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Inheritance behavior
 
 **Expected Learning:**
+
 - Abstract classes
 - Inheritance
 - Polymorphism
@@ -185,6 +201,7 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Master sorting with custom comparison logic.
 
 **Tasks:**
+
 - Create separate Comparator classes:
   - `StudentNameComparator` - case-insensitive name sorting
   - `StudentGpaNameComparator` - sort by GPA descending, then name ascending
@@ -199,6 +216,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Null handling
 
 **Expected Learning:**
+
 - Comparator interface
 - Custom sorting logic
 - Multi-field comparison
@@ -211,6 +229,7 @@ This document contains homework exercises designed to reinforce the concepts cov
 **Objective:** Implement complex data analysis and aggregation.
 
 **Tasks:**
+
 - Add statistical methods to StudentRegistry:
   - `getGpaDistribution()` - returns `Map<String, Integer>` with counts:
     - "A" (3.7-4.0), "B" (2.7-3.69), "C" (1.7-2.69), "D" (1.0-1.69), "F" (0.0-0.99)
@@ -224,6 +243,7 @@ This document contains homework exercises designed to reinforce the concepts cov
   - Edge cases: empty registry, single student
 
 **Expected Learning:**
+
 - Statistical calculations
 - Stream aggregations
 - Map operations
@@ -243,11 +263,13 @@ This document contains homework exercises designed to reinforce the concepts cov
 ## Testing Your Work
 
 Run all tests:
+
 ```bash
 mvn clean test
 ```
 
 Run specific test class:
+
 ```bash
 mvn test -Dtest=StudentTest
 mvn test -Dtest=CourseTest

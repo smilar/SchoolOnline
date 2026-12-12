@@ -13,25 +13,41 @@ public class Student {
     private String studentId;
     private String name;
     private String email;
+    private int age;
     private double gpa;
+    private static final String REQUIRED_DOMAIN = "@school.edu";
     
     // Constructor with required fields
-    public Student(String studentId, String name, String email) {
+    public Student(String studentId, String name, String email, int age) {
         this.studentId = studentId;
         this.name = name;
         this.email = email;
         this.gpa = 0.0;
+        this.age = age;
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, String email, double gpa) {
+    public Student(String studentId, String name, String email, double gpa, int age) {
         this.studentId = studentId;
         this.name = name;
         this.email = email;
         this.gpa = gpa;
+        this.age = age;
     }
     
     // Getters and Setters
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        if(age >= 16 && age <= 100) {
+            this.age = age;
+        } else {
+            throw new IllegalArgumentException("Age must be between 16 and 100");
+        }
+    }
+
     public String getStudentId() {
         return studentId;
     }
@@ -70,13 +86,17 @@ public class Student {
     
     // Validate email format
     public boolean isValidEmail() {
-        return email != null && email.contains("@") && email.contains(".");
+        if (email == null) {
+            return false;
+        }
+        String normalized = email.trim();
+        return normalized.contains("@") && normalized.contains(".") && normalized.endsWith(REQUIRED_DOMAIN) && normalized.length() > REQUIRED_DOMAIN.length();
     }
     
     @Override
     public String toString() {
-        return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f}", 
-                studentId, name, email, gpa);
+        return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f, age=%d}", 
+                studentId, name, email, gpa, age);
     }
     
     @Override

@@ -28,9 +28,9 @@ public class StudentRegistryTest {
     @BeforeEach
     public void setUp() {
         registry = new StudentRegistry();
-        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8);
-        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5);
-        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9);
+        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8, 20);
+        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5, 22);
+        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9, 19);
     }
     
     @Test
@@ -52,7 +52,7 @@ public class StudentRegistryTest {
     @Test
     @DisplayName("Should throw exception when adding student with invalid email")
     public void testAddStudentWithInvalidEmail() {
-        Student invalidStudent = new Student("STU004", "Invalid", "invalid-email");
+        Student invalidStudent = new Student("STU004", "Invalid", "invalid-email", 20);
         assertThrows(IllegalArgumentException.class, () -> registry.addStudent(invalidStudent));
     }
     
@@ -168,5 +168,52 @@ public class StudentRegistryTest {
         
         registry.clear();
         assertEquals(0, registry.getStudentCount());
+    }
+
+    @Test
+    @DisplayName("Should reject student with non-school email domain")
+    public void testAddStudentWithWrongDomain() {
+        Student gmailStudent = new Student("STU005", "Gmail User", "user@gmail.com", 20);
+        assertThrows(IllegalArgumentException.class, () -> registry.addStudent(gmailStudent));
+        assertEquals(0, registry.getStudentCount());
+    }
+
+    @Test
+    @DisplayName("Should find student by exact email")
+    public void testFindStudentByEmailExact() {
+        registry.addStudent(student1);
+        registry.addStudent(student2);
+
+        Student found = registry.findStudentByEmail("alice@school.edu");
+        assertNotNull(found);
+        assertEquals("STU001", found.getStudentId());
+    }
+
+    @Test
+    @DisplayName("Should find student by email ignoring case")
+    public void testFindStudentByEmailDifferentCase() {
+        registry.addStudent(student1);
+
+        Student found = registry.findStudentByEmail("ALICE@School.EDU");
+        assertNotNull(found);
+        assertEquals(student1, found);
+    }
+
+    @Test
+    @DisplayName("Should return null for non-existent email")
+    public void testFindStudentByEmailNotFound() {
+        registry.addStudent(student1);
+
+        assertNull(registry.findStudentByEmail("nobody@school.edu"));
+    }
+
+    @Test
+    @DisplayName("Should return null for null or empty email")
+    public void testFindStudentByEmailNullOrEmpty() {
+        registry.addStudent(student1);
+
+        assertNull(registry.findStudentByEmail(null));
+        assertNull(registry.findStudentByEmail(""));
+        assertNull(registry.findStudentByEmail("   "));
     }
 }
