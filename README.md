@@ -71,4 +71,14 @@ src/
 └── test/
     └── java/com/bootcamp/onlineschool/
         └── OnlineSchoolApplicationTests.java
+
 ```
+## Git and GitHub Foundations Lab
+
+### What I practiced
+
+- Forked and cloned the original repository.
+- Configured Git remotes (origin and upstream).
+- Created the `lab/git-foundations` branch.
+- Updated the `.gitignore` file.
+- Practiced Git status, diff, staging, and commits.
