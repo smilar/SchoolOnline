@@ -45,8 +45,9 @@ public class Course {
 
     @Override
     public String toString() {
-        return String.format("Course{id='%s', name='%s', credits=%d}", courseId, name, credits);
+        return String.format(java.util.Locale.US, "Course{id='%s', name='%s', credits=%d}", courseId, name, credits);
     }
+
 
     @Override
     public boolean equals(Object o) {
