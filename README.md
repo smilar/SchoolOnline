@@ -1,7 +1,8 @@
 # Online School Backend
 
 A Spring Boot backend service for an online school management system designed to teach bootcamp students.
-
+# As heading : lecture practice
+this is my first experiance into SE ,It was good but it has alot of my time maybe cause it my begining. thank you for effort
 ## Features
 
 - Student and Teacher management (both inherit from User entity)
