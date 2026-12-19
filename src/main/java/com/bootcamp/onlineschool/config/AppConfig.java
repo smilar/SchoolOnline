@@ -1,27 +1,33 @@
 package com.bootcamp.onlineschool.config;
 
 import com.bootcamp.onlineschool.StudentRegistry;
+import com.bootcamp.onlineschool.TeacherRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * AppConfig demonstrates Spring Boot configuration
- * 
- * Demonstrates:
- * - @Configuration annotation
- * - @Bean annotation for bean creation
- * - Dependency injection configuration
- * - Application setup
+ * Spring Boot configuration class declaring shared registry beans.
  */
 @Configuration
 public class AppConfig {
-    
+
     /**
-     * Create StudentRegistry bean
-     * This bean will be automatically injected into services that need it
+     * Creates the StudentRegistry bean for dependency injection.
+     *
+     * @return new StudentRegistry instance
      */
     @Bean
     public StudentRegistry studentRegistry() {
         return new StudentRegistry();
+    }
+
+    /**
+     * Creates the TeacherRegistry bean for dependency injection.
+     *
+     * @return new TeacherRegistry instance
+     */
+    @Bean
+    public TeacherRegistry teacherRegistry() {
+        return new TeacherRegistry();
     }
 }
