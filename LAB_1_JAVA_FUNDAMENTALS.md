@@ -151,7 +151,7 @@ Total students: 3
 - Test organization
 
 ## Dependencies
-- Java 21
+- Java 25
 - JUnit 5.10.0
 - Maven 3.6+
 

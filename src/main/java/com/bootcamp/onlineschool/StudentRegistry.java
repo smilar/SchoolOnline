@@ -1,6 +1,7 @@
 package com.bootcamp.onlineschool;
 
 import com.bootcamp.onlineschool.model.Student;
+import com.bootcamp.onlineschool.model.Course;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -15,10 +16,12 @@ import java.util.stream.Collectors;
 public class StudentRegistry {
     private List<Student> students;
     private Map<String, Student> studentMap;
+    private Map<String, List<Course>> enrollments;
     
     public StudentRegistry() {
         this.students = new ArrayList<>();
         this.studentMap = new HashMap<>();
+        this.enrollments =new HashMap<>();
     }
     
     /**
@@ -42,6 +45,7 @@ public class StudentRegistry {
         Student student = studentMap.remove(studentId);
         if (student != null) {
             students.remove(student);
+            enrollments.remove(studentId);
             return true;
         }
         return false;
@@ -54,6 +58,26 @@ public class StudentRegistry {
         return studentMap.get(studentId);
     }
     
+
+
+/**
+ * Find a student by email
+ */
+public Student findStudentByEmail(String email) {
+    if (email == null || email.isEmpty()) {
+        return null;
+    }
+
+    for (Student student : students) {
+        if (student.getEmail() != null
+                && student.getEmail().equalsIgnoreCase(email)) {
+            return student;
+        }
+    }
+
+    return null;
+}
+
     /**
      * Find students by name (partial match)
      */
@@ -121,11 +145,32 @@ public class StudentRegistry {
                 .orElse(0.0);
     }
     
+    public boolean enrollStudentInCourse(String studentId, Course course){
+          if(studentId == null || course == null){
+              throw new IllegalArgumentException("Student ID and Course cannot be null");
+            }
+          if (!studentMap.containsKey(studentId)) {
+                return false;
+            }
+
+    List<Course> courses = enrollments.computeIfAbsent(
+            studentId, key -> new ArrayList<>()
+    );
+
+    if (courses.contains(course)) {
+              return false;
+        }
+
+    courses.add(course);
+    return true;
+
+    }
     /**
      * Clear all students
      */
     public void clear() {
         students.clear();
         studentMap.clear();
+        enrollments.clear();
     }
 }

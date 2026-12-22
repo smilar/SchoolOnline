@@ -15,7 +15,7 @@ Lab 1 focuses on Java fundamentals without Spring Boot or database dependencies.
 
 ## Technology Stack
 
-- **Java:** 21
+- **Java:** 25
 - **JUnit 5:** 5.10.0 (Testing framework)
 - **Maven Compiler Plugin:** 3.11.0
 - **Maven Surefire Plugin:** 3.1.2 (Test runner)
@@ -25,7 +25,7 @@ Lab 1 focuses on Java fundamentals without Spring Boot or database dependencies.
 
 ### Prerequisites
 
-- Java 21 LTS or higher
+- Java 25 LTS
 - Maven 3.6 or higher
 
 ### Running Tests
