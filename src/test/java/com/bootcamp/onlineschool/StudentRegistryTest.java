@@ -28,9 +28,9 @@ public class StudentRegistryTest {
     @BeforeEach
     public void setUp() {
         registry = new StudentRegistry();
-        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8);
-        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5);
-        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9);
+        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8, 17);
+        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5, 20);
+        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9, 25);
     }
     
     @Test
@@ -169,4 +169,119 @@ public class StudentRegistryTest {
         registry.clear();
         assertEquals(0, registry.getStudentCount());
     }
+
+    @Test 
+    @DisplayName("Should find existing student by exact email")
+    public void testFindExistingStudentByExactEmail(){
+        registry.addStudent(student1);
+       Student found = registry.findStudentByEmail("alice@school.edu");
+       assertNotNull(found);
+       assertEquals("STU001", found.getStudentId());
+     }
+
+
+    @Test 
+    @DisplayName("Should find existing student with different case")
+    public void testFindStudentByEmailCaseInsensitive(){
+        registry.addStudent(student1);
+       Student found = registry.findStudentByEmail("ALICE@school.edu");
+       assertNotNull(found);
+       assertEquals("STU001", found.getStudentId());
+     }
+
+    @Test 
+    @DisplayName("Should return null for non-existent email")
+    public void testFindStudentWithNonExitentEmail(){
+       registry.addStudent(student1);
+        assertNull(registry.findStudentByEmail("none@school.edu"));
+       
+     }
+
+
+   @Test 
+   @DisplayName("Should return null for nul or empty email")
+    public void testFindStudentByEmailNotFound(){
+        assertNull(registry.findStudentByEmail(null));
+        assertNull(registry.findStudentByEmail(""));
+       
+     }  
+ 
+ @Test
+    @DisplayName("Should find students within inclusive GPA range")
+    public void testFindStudentsByGpaRangeInclusive() {
+        Student s1 = new Student("S01", "Alice", "alice@school.edu", 2.5, 20);
+        Student s2 = new Student("S02", "Bob", "bob@school.edu", 3.5, 21);
+        Student s3 = new Student("S03", "Carol", "carol@school.edu", 4.0, 22);
+
+        registry.addStudent(s1);
+        registry.addStudent(s2);
+        registry.addStudent(s3);
+
+        List<Student> result = registry.findStudentsByGpaRange(2.5, 3.5);
+
+        assertEquals(2, result.size());
+        assertTrue(result.contains(s1));
+        assertTrue(result.contains(s2));
+    }
+
+    @Test
+    @DisplayName("Should return all students when range covers everyone")
+    public void testFindStudentsByGpaRangeAllMatches() {
+        registry.addStudent(new Student("S01", "Alice", "alice@school.edu", 1.5, 19));
+        registry.addStudent(new Student("S02", "Bob", "bob@school.edu", 3.9, 20));
+
+        List<Student> result = registry.findStudentsByGpaRange(0.0, 4.0);
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    @DisplayName("Should return empty list when no students match GPA range")
+    public void testFindStudentsByGpaRangeNoMatches() {
+        registry.addStudent(new Student("S01", "Alice", "alice@school.edu", 2.0, 19));
+
+        List<Student> result = registry.findStudentsByGpaRange(3.5, 4.0);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should return empty list when min GPA is greater than max GPA")
+    public void testFindStudentsByGpaRangeInvalidBounds() {
+        registry.addStudent(new Student("S01", "Alice", "alice@school.edu", 3.0, 19));
+
+        List<Student> result = registry.findStudentsByGpaRange(3.8, 2.0);
+
+        assertTrue(result.isEmpty());
+    }
+
+    // @Test
+    // @DisplayName("Should find students by email domain case-insensitively")
+    // public void testFindStudentsByEmailDomain() {
+    //     Student s1 = new Student("S01", "Alice", "alice@school.edu", 3.5, 20);
+    //     Student s2 = new Student("S02", "Bob", "bob@SCHOOL.EDU", 3.2, 21);
+    //     Student s3 = new Student("S03", "Carol", "carol@gmail.com", 3.8, 22);
+
+    //     registry.addStudent(s1);
+    //     registry.addStudent(s2);
+    //     registry.addStudent(s3);
+
+    //     List<Student> schoolStudents = registry.findStudentsByEmailDomain("school.edu");
+    //     List<Student> upperDomainStudents = registry.findStudentsByEmailDomain("@SCHOOL.EDU");
+
+    //     assertEquals(2, schoolStudents.size());
+    //     assertEquals(2, upperDomainStudents.size());
+    //     assertFalse(schoolStudents.contains(s3));
+    // }
+
+    @Test
+    @DisplayName("Should handle null domain and empty registry gracefully")
+    public void testSearchFiltersEdgeCases() {
+        assertTrue(registry.findStudentsByGpaRange(0.0, 4.0).isEmpty());
+        assertTrue(registry.findStudentsByEmailDomain("school.edu").isEmpty());
+
+        registry.addStudent(new Student("S01", "Alice", "alice@school.edu", 3.5, 20));
+        assertTrue(registry.findStudentsByEmailDomain(null).isEmpty());
+    }
+
 }
